@@ -17,56 +17,38 @@ const customAcronyms = {
 };
 
 
-document.addEventListener('DOMContentLoaded', async() => {
-    if (window.coreRankingsReady) {
-        await window.coreRankingsReady;
-    }
+    document.addEventListener('DOMContentLoaded', async() => {
+        if (window.coreRankingsReady) {
+            await window.coreRankingsReady;
+        }
 
-    const form = document.getElementById('dataForm');
-    const chart = document.getElementById('chart');
+        const form = document.getElementById('dataForm');
+        const chart = document.getElementById('chart');
 
-    // Dibuja el gráfico inicial con los datos de ejemplo
-    //drawChart(examplePublications, "#chart");
+        // Dibuja el gráfico inicial con los datos de ejemplo
+        //drawChart(examplePublications, "#chart");
 
-    // Manejar el envío del formulario
-    form.addEventListener('submit', async(event) => {
+        // Manejar el envío del formulario
+        form.addEventListener('submit', (event) => {
         event.preventDefault();
         event.stopPropagation();
-        
+
+        if (!form.checkValidity()) {
+            form.classList.add('was-validated');
+            return;
+        }
+
         const researcherName = document.getElementById('researcherName').value;
         const bibFile = document.getElementById('bibFile').files[0];
-        
-        if (form.checkValidity()) {
-            if (bibFile) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    bibtexContent = e.target.result;
-                    const processedPublications = processBibtexFile(bibtexContent, researcherName);
-        
-                    // If the processing was successful, draw the chart
-                    if (processedPublications.length > 0) {
-                        console.log("Parsed publication data from .bib file:", processedPublications);
-                        drawChart(processedPublications, "#chart");
-                        //alert('Archivo .bib cargado y gráfico actualizado.');
-                    }
-                };
-                reader.readAsText(bibFile);
-            } else {
-                // If the file is not provided, search the author dblp
-                bibtexContent = await getAuthorBibtex(researcherName);
-                console.log("Fetched BibTeX content:", bibtexContent);
-                const processedPublications = processBibtexFile(bibtexContent, researcherName);
-                if (processedPublications.length > 0) {
-                    console.log("Parsed publication data from .bib file:", processedPublications);
-                    drawChart(processedPublications, "#chart");
-                    //alert('Archivo .bib cargado y gráfico actualizado.');
-                } else {
-                    alert(`Researcher "${researcherName}" not found in DBLP. Please upload a .bib file.`);
-                }
-            }
-        } else {
-            form.classList.add('was-validated');
-        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            loadBibtex(e.target.result, researcherName);
+        };
+        reader.onerror = () => {
+            alert('Could not read the selected file.');
+        };
+        reader.readAsText(bibFile);
     });
 
     // Lógica para descargar el SVG
@@ -101,61 +83,28 @@ document.addEventListener('DOMContentLoaded', async() => {
         URL.revokeObjectURL(url);
     });
 
-    // --- NUEVO BLOQUE: permitir carga automática por parámetros URL ---
+    // --- Carga automática por parámetros URL ---
     const params = new URLSearchParams(window.location.search);
     const researcherNameParam = params.get("researcher");
-    const sourceParam = params.get("source"); // puede ser una URL o un DOI o un identificador
+    const sourceParam = params.get("source"); // URL a un .bib
 
     if (researcherNameParam) {
-        console.log(`Detected researcher from URL: ${researcherNameParam}`);
-        
-        // Si hay source (por ejemplo una URL o un nombre de archivo), intenta cargarlo
+        // Rellena el campo para que el usuario no tenga que reescribirlo
+        document.getElementById('researcherName').value = researcherNameParam;
+
         if (sourceParam) {
-            // Cargar desde un archivo .bib remoto (si es una URL válida)
-            if (sourceParam.endsWith(".bib") || sourceParam.startsWith("http")) {
-                fetch(sourceParam + "?t=" + Date.now(), { cache: "no-store" })
-                    .then(response => {
-                        if (!response.ok) throw new Error("Error loading .bib file");
-                        return response.text();
-                    })
-                    .then(bibContent => {
-                        bibtexContent = bibContent;
-                        const processedPublications = processBibtexFile(bibtexContent, researcherNameParam);
-                        if (processedPublications.length > 0) {
-                            drawChart(processedPublications, "#chart");
-                        } else {
-                            alert("The provided BibTeX file has no valid entries.");
-                        }
-                    })
-                    .catch(err => {
-                        console.error(err);
-                        alert("Error loading the BibTeX file from URL.");
-                    });
-            }
-            //  else {
-            //     // Si no es un .bib ni URL, asumimos que es un nombre o identificador para DBLP
-            //     getAuthorBibtex(sourceParam).then(bib => {
-            //         bibtexContent = bib;
-            //         const processedPublications = processBibtexFile(bibtexContent, researcherNameParam);
-            //         if (processedPublications.length > 0) {
-            //             drawChart(processedPublications, "#chart");
-            //         } else {
-            //             alert(`Researcher "${researcherNameParam}" not found in DBLP.`);
-            //         }
-            //     });
-            // }
-        } else {
-            // Si no hay "source", intenta cargar automáticamente desde DBLP por nombre
-            getAuthorBibtex(researcherNameParam).then(bib => {
-                bibtexContent = bib;
-                const processedPublications = processBibtexFile(bibtexContent, researcherNameParam);
-                if (processedPublications.length > 0) {
-                    drawChart(processedPublications, "#chart");
-                } else {
-                    alert(`Researcher "${researcherNameParam}" not found in DBLP.`);
-                }
-            });
+            fetch(sourceParam + (sourceParam.includes('?') ? '&' : '?') + "t=" + Date.now(), { cache: "no-store" })
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return response.text();
+                })
+                .then(bibContent => loadBibtex(bibContent, researcherNameParam))
+                .catch(err => {
+                    console.error(err);
+                    alert("Error loading the BibTeX file from the URL. Please upload the .bib file manually.");
+                });
         }
+        // Sin "source" ya no se busca en DBLP: el usuario debe subir su .bib.
     }
 
 });
@@ -231,3 +180,20 @@ function processBibtexFile(bibtexContent, researcherName) {
   }
 }
 
+function loadBibtex(content, researcherName) {
+    // Caso típico: se guardó la página anti-bot de DBLP como .bib
+    if (/^\s*<!doctype html|^\s*<html/i.test(content)) {
+        alert('This file is an HTML page, not a BibTeX file. Please download the .bib again from DBLP using your browser.');
+        return;
+    }
+
+    bibtexContent = content;
+    const processedPublications = processBibtexFile(content, researcherName);
+
+    if (processedPublications.length > 0) {
+        console.log("Parsed publication data from .bib file:", processedPublications);
+        drawChart(processedPublications, "#chart");
+    } else {
+        alert('No valid entries were found in the .bib file.');
+    }
+}

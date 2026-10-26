@@ -58,8 +58,15 @@
                                     </div>
                                 </div>
                                 <div class="mb-3">
-                                    <label for="bibFile" class="form-label">Upload .bib file (optional)</label>
-                                    <input class="form-control" type="file" id="bibFile" accept=".bib">
+                                    <label for="bibFile" class="form-label">Upload .bib file</label>
+                                    <input class="form-control" type="file" id="bibFile" accept=".bib" required>
+                                    <div class="invalid-feedback">
+                                        Please, select a .bib file.
+                                    </div>
+                                    <div class="form-text">
+                                        Don't have one? Open your profile on <a href="https://dblp.org/" target="_blank" rel="noopener">DBLP</a>
+                                        and download your BibTeX.
+                                    </div>
                                 </div>
                                 <button type="submit" class="btn btn-primary">Submit</button>
                             </form>
@@ -88,14 +95,12 @@
                                 The input form contains two fields:
                                 <ul class="card-text">
                                     <li>
-                                        <strong>Researcher (required):</strong> The researcher's full name. It is used to search for the researcher in the <a href="https://dblp.org/">DBLP</a> database and retrieve all their BibTeX entries.
-                                        It is also used to determine the author's position among the total number of authors in each publication. 
-                                        Note that DBLP may not list all publications or may contain incomplete BibTeX entries, so providing a <code>.bib</code> file can help fill in any missing information and improve the visualization.
+                                        <strong>Researcher (required):</strong> It is used to determine the author's position among the total number of authors in each publication.
                                     </li>
                                     <li>
-                                        <strong>.bib file (optional):</strong> The provided <code>.bib</code> file is used to extract the researcher's publications. 
-                                        If this field is not provided, publications are retrieved from DBLP. 
-                                        If both sources are provided, the <code>.bib</code> file takes precedence over DBLP, allowing you to customize entries and include additional information not available in DBLP.
+                                        <strong>.bib file (required):</strong> The <code>.bib</code> file is used to extract the researcher's publications.
+                                            You can download it from <a href="https://dblp.org/">DBLP</a>, but note that DBLP may not list all publications or may contain incomplete BibTeX entries.
+                                            Editing the file lets you customize entries and include additional information not available in DBLP (see the sections below).
                                     </li>
                                 </ul>
                             </div>
@@ -315,7 +320,7 @@
                         </div>
                     </div>
                     <div class="card-body" style="overflow-x: auto;">
-                        <div style="min-width: 1200px;"></div>
+                        <div style="min-width: 1200px;">
                             <svg id="chart"></svg>
                         </div> 
                     </div>
@@ -364,6 +369,5 @@
     <script defer src="static/js/drawPublications.js"></script>
     <script defer src="static/vendor/bibtexParse.js"></script>
     <script defer src="static/js/bibToJSON.js"></script>
-    <script defer src="static/js/dblp.js"></script>
 </body>
 </html>
