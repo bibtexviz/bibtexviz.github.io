@@ -224,6 +224,7 @@ function drawChart(publications, chartId) {
                 ${d.address ? `<p><strong>Address:</strong> ${d.address}</p>` : ''}
                 ${d.jcr ? `<p><strong>JCR:</strong> ${d.jcr}</p>` : ''}
                 ${d.icore ? `<p><strong>ICORE:</strong> ${d.icore === '-' ? 'No indexed' : d.icore}</p>` : ''}
+                ${d.citations && d.citations.total != null ? `<p><strong>Citations:</strong> ${d.citations.total}${d.citations.external != null ? ` (${d.citations.external} excluding self-citations)` : ''} <small class="text-muted">OpenAlex</small></p>` : ''}
                 ${d.calification ? `<p><strong>Calification:</strong> ${d.calification}</p>` : ''}
                 ${d.publisher ? `<p><strong>Publisher:</strong> ${d.publisher}<p>` : ''}
                 ${d.awards && d.awards.length > 0 ? `<p><strong>Awards:</strong> ${awardsText}</p>` : ''}
@@ -283,6 +284,17 @@ function drawChart(publications, chartId) {
             if (d.calification) return d.calification || '-';
             return '-';
         });
+
+    // Citas (totales / sin autocitas), justo debajo del ranking. Vacío hasta pulsar "Show citations"
+    squares.append("text")
+        .attr("class", "cite-text")
+        .attr("x", squareSize / 2)
+        .attr("y", squareSize / 2 + 24)
+        .attr("text-anchor", "middle")
+        .style("font-size", "12px")
+        .style("font-family", "Helvetica, Arial, sans-serif")
+        .style("display", "none")
+        .text("");
 
     // Inferior derecha: Acrónimo y track
     const textGroup = squares.append("g")

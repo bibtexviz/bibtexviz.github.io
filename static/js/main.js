@@ -164,7 +164,7 @@ function processBibtexFile(bibtexContent, researcherName) {
         keywords: pub.entryTags?.keywords ? pub.entryTags.keywords.split(',').map(k => k.trim()).join(', ') : '',
         address: pub.entryTags?.address || '',
         volume: pub.entryTags?.volume || '',
-        calification: pub.entryTags?.grade || '',
+        calification: pub.entryTags?.calification || '',
         pages: pub.entryTags?.pages || '',
         specialissue: pub.entryTags?.specialissue || '',
         bibtexContent: generateBibtex(pub),
@@ -193,6 +193,7 @@ function loadBibtex(content, researcherName) {
     if (processedPublications.length > 0) {
         console.log("Parsed publication data from .bib file:", processedPublications);
         drawChart(processedPublications, "#chart");
+        window.resetCitations?.();
     } else {
         alert('No valid entries were found in the .bib file.');
     }

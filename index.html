@@ -109,9 +109,86 @@
                         <div class="card">
                             <div class="card-body">
                                 <h5 class="card-title">Visualization of a publication</h5>
-                                Publications are shown as colored squares in a bar chart timeline. Each bar represents a year, with all publications for that year stacked vertically. Within a year, publications are ordered from top to bottom by type, ranking, awards, and date, in that order of precedence. The type order is specified in the following section.
-                                Each square is interactive, allowing you to click and view publication details such as title, authors, DOI, and more.
-                                <p class="card-text"><img class="img-fluid" src="static/images/publication_schema.png" alt="Visualization example"></p>
+                                <p class="card-text">
+                                    Publications are shown as colored squares in a bar chart timeline.
+                                    Each bar represents a year, with all publications for that year stacked vertically.
+                                    Within a year, publications are ordered from top to bottom by type, ranking, awards, and date, in that order of precedence.
+                                    The type order is specified in the following section.
+                                    Each square is interactive, allowing you to click and view publication details such as title, authors, DOI, and more.
+                                </p>
+                                <p class="card-text">
+                                    Additionally, citation metrics can be displayed for publications using the
+                                    <strong>Show citations</strong> button. When enabled, the number of citations
+                                    (including self-citations) and the number excluding self-citations are shown
+                                    below the publication ranking.
+                                </p>
+                                <p class="card-text">
+                                    <img class="img-fluid" src="static/images/publication_schema.png" alt="Visualization example">
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Citations</h5>
+
+                                <p class="card-text">
+                                    BibTexViz can retrieve citation metrics for publications using
+                                    <a href="https://openalex.org/" target="_blank" rel="noopener">OpenAlex</a>,
+                                    an open and freely accessible bibliographic database.
+                                    To retrieve citation information, click the
+                                    <strong>❝ Show citations</strong> button in the Publications panel.
+                                    No citation requests are made until this button is clicked.
+                                </p>
+
+                                <p class="card-text">
+                                    For each publication, two citation counts are displayed:
+                                </p>
+
+                                <ul class="card-text">
+                                    <li>
+                                        <strong>Total citations:</strong> The total number of works
+                                        citing the publication, including self-citations.
+                                    </li>
+                                    <li>
+                                        <strong>Citations excluding self-citations:</strong>
+                                        The number of citing works that do not share any authors
+                                        with the cited publication.
+                                    </li>
+                                </ul>
+
+                                <p class="card-text">
+                                    The two values are displayed below the publication ranking,
+                                    using the format <code>❝ 42 / 35</code>, where the first number
+                                    represents total citations and the second represents citations
+                                    excluding self-citations.
+                                </p>
+
+                                <p class="card-text">
+                                    <strong>Limitations:</strong>
+                                </p>
+                                <ul class="card-text">
+                                    <li>
+                                        Citation information is retrieved using the publication's DOI.
+                                        Publications without a DOI cannot currently be matched and
+                                        will not display citation counts.
+                                    </li>
+                                    <li>
+                                        Self-citations are identified through author matching in
+                                        OpenAlex. Since author disambiguation is not perfect,
+                                        these values should be considered estimates rather than
+                                        definitive counts.
+                                    </li>
+                                    <li>
+                                        Citation data is retrieved on demand and cached locally
+                                        in the browser for seven days to avoid unnecessary API requests.
+                                    </li>
+                                </ul>
+
+                                <p class="card-text">
+                                    Citation information is also included in the publication details
+                                    modal whenever available.
+                                </p>
                             </div>
                         </div>
 
@@ -304,6 +381,9 @@
                 <div class="card card-publications">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <span>Publications</span>
+                        <div class="d-flex align-items-center gap-2">
+                        <span id="citationsStatus" class="small text-muted"></span>
+                        <button id="showCitationsBtn" type="button" class="btn btn-sm btn-outline-dark" title="Citations: total / excluding self-citations (source: OpenAlex)">❝ Show citations</button>
                         <div class="dropdown">
                             <button class="btn btn-sm btn-light" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16">
@@ -317,6 +397,7 @@
                                 <li><a class="dropdown-item" href="#" id="downloadPng">Download as PNG</a></li>
                                 <li><a class="dropdown-item" href="#" id="downloadPdf">Download as PDF</a></li>
                             </ul>
+                        </div>
                         </div>
                     </div>
                     <div class="card-body" style="overflow-x: auto;">
@@ -365,6 +446,7 @@
     <script defer src="static/js/icore.js"></script>
     <script defer src="static/js/utils.js"></script>
     <script defer src="static/js/persistence.js"></script>
+    <script defer src="static/js/citations.js"></script>
     <script defer src="static/js/main.js"></script>
     <script defer src="static/js/drawPublications.js"></script>
     <script defer src="static/vendor/bibtexParse.js"></script>
