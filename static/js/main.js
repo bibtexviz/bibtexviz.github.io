@@ -164,7 +164,7 @@ function processBibtexFile(bibtexContent, researcherName) {
         keywords: pub.entryTags?.keywords ? pub.entryTags.keywords.split(',').map(k => k.trim()).join(', ') : '',
         address: pub.entryTags?.address || '',
         volume: pub.entryTags?.volume || '',
-        calification: pub.entryTags?.calification || '',
+        calification: pub.entryTags?.grade || '',
         pages: pub.entryTags?.pages || '',
         specialissue: pub.entryTags?.specialissue || '',
         bibtexContent: generateBibtex(pub),
