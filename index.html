@@ -265,8 +265,8 @@
 
                         <div class="card">
                             <div class="card-body">
-                                <h5 class="card-title">Additional notes</h5>
-                                    <p class="card-text">Additional notes about the publications can be added using the <code>note</code> field, where multiple notes can be listed, separated by commas. The following values are supported:</p>
+                                <h5 class="card-title">Badges</h5>
+                                    <p class="card-text">Icon badges for the publications can be added using the non-standard <code>badges</code> field (ignored by standard BibTeX styles, so it does not conflict with other tools), where multiple badges can be listed, separated by commas. The following values are supported:</p>
                                     <ul class="card-text">
                                         <li>
                                             👥 <code>external collaboration</code>: Indicates that at least one co-author belongs to a different institution than the researcher.
@@ -278,7 +278,7 @@
                                             🗺️ <code>international stay result</code>: Indicates that the publication is the outcome of an international research stay or internship carried out by the researcher.
                                         </li>
                                     </ul>
-                                    Example: <code>note={external collaboration, industry collaboration}</code>. In this case, the icons 👥🏢 will appear in the visualization.
+                                    Example: <code>badges={external collaboration, industry collaboration}</code>. In this case, the icons 👥🏢 will appear in the visualization.
                             </div>
                         </div>
 

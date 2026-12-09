@@ -227,7 +227,7 @@ function drawChart(publications, chartId) {
                 ${d.calification ? `<p><strong>Calification:</strong> ${d.calification}</p>` : ''}
                 ${d.publisher ? `<p><strong>Publisher:</strong> ${d.publisher}<p>` : ''}
                 ${d.awards && d.awards.length > 0 ? `<p><strong>Awards:</strong> ${awardsText}</p>` : ''}
-                ${d.notes ? `<p><strong>Notes:</strong> ${d.notes.split(',').map(i => `${iconMeaningMap[i.trim().toLowerCase()]} ${iconMap[i.trim().toLowerCase()]}` || '').join(", ")}</p>` : ''}
+                ${d.badges ? `<p><strong>Badges:</strong> ${d.badges.split(',').map(i => `${iconMeaningMap[i.trim().toLowerCase()]} ${iconMap[i.trim().toLowerCase()]}` || '').join(", ")}</p>` : ''}
                 <p><strong>DOI/Handle/URL:</strong> <a href="${urlValue}" target="_blank" rel="noopener noreferrer">${linkText}</a></p>
                 ${d.abstract ? `<p><strong>Abstract:</strong> ${d.abstract}</p>` : ''}
                 ${d.keywords ? `<p><strong>Keywords:</strong> ${d.keywords}</p>` : ''}
@@ -351,16 +351,16 @@ function drawChart(publications, chartId) {
     });
 
     // Superior izquierda: Iconos (colaboraciones, etc.)
-    squares.selectAll(".note-icon")
-        .data(d => d.notes ? d.notes.split(',').map(i => i.trim().toLowerCase()) : [])
+    squares.selectAll(".badge-icon")
+        .data(d => d.badges ? d.badges.split(',').map(i => i.trim().toLowerCase()) : [])
         .join("image")
-        .attr("class", "note-icon")
-        .attr("x", (note, i) => padding - 10 + i * 30) // ajusta separación horizontal
+        .attr("class", "badge-icon")
+        .attr("x", (badge, i) => padding - 10 + i * 30) // ajusta separación horizontal
         .attr("y", padding - 10)
         .attr("width", 36)
         .attr("height", 36)
-        .attr("href", note => {
-            const emoji = iconMap[note] || '';
+        .attr("href", badge => {
+            const emoji = iconMap[badge] || '';
             return emoji ? emojiToDataURL(emoji) : '';
         });
 
@@ -583,15 +583,15 @@ function drawChart(publications, chartId) {
 
         publications.forEach(d => {
             if (["journal", "conference", "workshop"].includes(d.type)) {
-                // Contamos 1 si notes incluye la key
-                if (d.notes) {
-                    const noteItems = d.notes
+                // Contamos 1 si badges incluye la key
+                if (d.badges) {
+                    const badgeItems = d.badges
                         .toLowerCase()
                         .split(/[,;]+/) // separa por coma o punto y coma
                         .map(s => s.trim());
 
                     // Coincidencia exacta de ítem con key
-                    if (noteItems.includes(keyLower)) {
+                    if (badgeItems.includes(keyLower)) {
                         count += 1;
                     }
                 }

@@ -154,7 +154,7 @@ function processBibtexFile(bibtexContent, researcherName) {
         acronym: entryType === 'book' ? 'Book' : (entryType === 'phdthesis' ? 'PhD Thesis' : (publicationType === 'dataArtifacts' ? publisher : getAcronymOrTruncate(journal || booktitle || '', 25, customAcronyms))),
         track: capitalizeFirstLetter(pub.entryTags?.track) || '',
         awards: pub.entryTags?.awards ? pub.entryTags.awards.split(',').map(a => a.trim()) : [],
-        notes: pub.entryTags?.note || '',
+        badges: pub.entryTags?.badges || '',
         doi: formatDoiUrl(pub.entryTags?.doi || pub.entryTags?.url || ''),
         year: year,
         month: pub.entryTags?.month?.charAt(0).toUpperCase() + pub.entryTags?.month?.slice(1) || null,
