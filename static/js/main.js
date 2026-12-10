@@ -60,8 +60,9 @@ const customAcronyms = {
     // Lógica para descargar el SVG
     document.getElementById('downloadSvg').addEventListener('click', (e) => {
         e.preventDefault();
-        const svgContent = new XMLSerializer().serializeToString(chart);
-        const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+        const svgElement = buildExportSvg('#chart');
+        const blob = serializeToSVG(svgElement);
+        svgElement.parentNode.remove();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -129,6 +130,16 @@ function processBibtexFile(bibtexContent, researcherName) {
   try {
     // Use bibtexParse to convert the content to a JSON array
     const publicationsJSON = bibtexParse.toJSON(bibtexContent);
+
+    // BibTeX field names are case-insensitive (e.g., HAL exports use TITLE, AUTHOR, ...),
+    // so normalize them to lowercase before accessing them
+    publicationsJSON.forEach(pub => {
+      if (pub.entryTags) {
+        pub.entryTags = Object.fromEntries(
+          Object.entries(pub.entryTags).map(([key, value]) => [key.toLowerCase(), value])
+        );
+      }
+    });
     
     // Convert to a D3.js compatible format (this logic can be adjusted as needed)
     console.log("Parsed publication data:", publicationsJSON);
@@ -189,6 +200,57 @@ function processBibtexFile(bibtexContent, researcherName) {
   }
 }
 
+/**
+ * Muestra un diálogo con los perfiles de DBLP que comparten nombre y devuelve el elegido (o null si se cancela).
+ * Los textos proceden de DBLP, por eso se insertan siempre con textContent.
+ */
+function pickDblpAuthor(candidates, researcherName) {
+    return new Promise(resolve => {
+        const el = document.getElementById('dblpPickerModal');
+        const list = document.getElementById('dblpPickerList');
+        document.getElementById('dblpPickerIntro').textContent =
+            `${candidates.length} DBLP profiles match "${researcherName}". Select yours:`;
+        list.replaceChildren();
+        const modal = bootstrap.Modal.getOrCreateInstance(el);
+        let chosen = null;
+
+        candidates.forEach(c => {
+            const item = document.createElement('div');
+            item.className = 'list-group-item d-flex justify-content-between align-items-center gap-3';
+
+            const info = document.createElement('div');
+            const title = document.createElement('strong');
+            title.textContent = c.name;
+            const details = document.createElement('div');
+            details.className = 'small text-muted';
+            const years = c.minYear ? (c.minYear === c.maxYear ? `${c.minYear}` : `${c.minYear}–${c.maxYear}`) : null;
+            details.textContent = [`${c.count} publication${c.count === 1 ? '' : 's'}`, years, c.affiliation]
+                .filter(Boolean).join(' · ');
+            info.append(title, details);
+
+            const actions = document.createElement('div');
+            actions.className = 'd-flex align-items-center gap-2 flex-shrink-0';
+            const link = document.createElement('a');
+            link.href = `https://dblp.org/pid/${c.pid}.html`;
+            link.target = '_blank'; link.rel = 'noopener';
+            link.className = 'small';
+            link.textContent = 'View on DBLP';
+            const select = document.createElement('button');
+            select.type = 'button';
+            select.className = 'btn btn-sm btn-primary';
+            select.textContent = 'Select';
+            select.addEventListener('click', () => { chosen = c; modal.hide(); });
+            actions.append(link, select);
+
+            item.append(info, actions);
+            list.append(item);
+        });
+
+        el.addEventListener('hidden.bs.modal', () => resolve(chosen), { once: true });
+        modal.show();
+    });
+}
+
 async function loadFromDblp(researcherName) {
     const button = document.querySelector('#dataForm button[type="submit"]');
     const notice = document.getElementById('dblpNotice');
@@ -196,7 +258,7 @@ async function loadFromDblp(researcherName) {
     if (button) { button.disabled = true; button.textContent = 'Loading from DBLP…'; }
     if (notice) notice.textContent = '';
     try {
-        const result = await getAuthorBibtex(researcherName);
+        const result = await getAuthorBibtex(researcherName, { choose: candidates => pickDblpAuthor(candidates, researcherName) });
         loadBibtex(result.bibtex, researcherName);
         if (notice) {
             // Se informa del perfil usado para que el usuario pueda comprobar que es el suyo (homónimos)
@@ -205,9 +267,10 @@ async function loadFromDblp(researcherName) {
             link.target = '_blank'; link.rel = 'noopener';
             link.textContent = result.name;
             notice.append(`Loaded ${result.count} publications from DBLP profile: `, link,
-                result.others > 0 ? ` (${result.others} other profile(s) share this name; if this is not you, upload your .bib file)` : '');
+                result.others > 0 && !result.chosenByUser ? ` (${result.others} other profile(s) share this name; if this is not you, upload your .bib file)` : '');
         }
     } catch (error) {
+        if (error.code === 'cancelled') return;   // el usuario cerró el diálogo de selección
         console.error('DBLP error:', error);
         alert(error.code === 'network' || !error.code
             ? `Could not load the publications from DBLP (${error.message}). Please upload a .bib file.`

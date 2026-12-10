@@ -71,3 +71,8 @@ body {
   display: block;      /* solo la activa se muestra */
   position: relative;  /* la activa ocupa altura normal */
 }
+
+/* Chart area: scroll / fit-to-width and legend position are applied by viewOptions.js (applyChartLayout) */
+#chart, #legend {
+    display: block;
+}
