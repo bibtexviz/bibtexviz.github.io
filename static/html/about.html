@@ -2,8 +2,8 @@
                         <div class="card">
                             <div class="card-body">
                             
-                               <div class="d-flex align-items-start">
-                                    <img class="img-fluid me-3" src="static/images/bibtexviz_logo_recortado.png" alt="BibTexViz logo" width="200px">
+                               <div class="d-flex flex-column align-items-center">
+                                    <img class="img-fluid mb-3" src="static/images/bibtexviz_logo_recortado.png" alt="BibTexViz logo" width="200px">
                                     <p class="card-text">
                                         <strong>BibTexViz</strong> is a tool that transforms <code>.bib</code> files into interactive visualizations for exploring and analyzing research productivity. It offers an intuitive overview of the research publication landscape over the years, allowing users to quickly identify the most significant publications and understand their context.
                                         This web application runs entirely on the client side, requiring no server, and leverages HTML, CSS, JavaScript, and the D3.js library to render the visualizations.
@@ -19,12 +19,13 @@
                                 The input form contains two fields:
                                 <ul class="card-text">
                                     <li>
-                                        <strong>Researcher (required):</strong> It is used to determine the author's position among the total number of authors in each publication.
+                                        <strong>Researcher (required):</strong> The researcher's full name. It is used to search for the researcher in the <a href="https://dblp.org/">DBLP</a> database and retrieve all their publications
+                                        (if several DBLP profiles share the name, you can choose yours from a list), and to determine the author's position among the total number of authors in each publication.
                                     </li>
                                     <li>
-                                        <strong>.bib file (required):</strong> The <code>.bib</code> file is used to extract the researcher's publications.
-                                            You can download it from <a href="https://dblp.org/">DBLP</a>, but note that DBLP may not list all publications or may contain incomplete BibTeX entries.
-                                            Editing the file lets you customize entries and include additional information not available in DBLP (see the sections below).
+                                        <strong>.bib file (optional):</strong> The <code>.bib</code> file is used to extract the researcher's publications.
+                                        If this field is empty, publications are retrieved from DBLP. If both are provided, the <code>.bib</code> file takes precedence over DBLP.
+                                        Note that DBLP may not list all publications or may contain incomplete BibTeX entries, so providing your own file lets you customize entries and include additional information not available in DBLP (see the sections below).
                                     </li>
                                 </ul>
                             </div>

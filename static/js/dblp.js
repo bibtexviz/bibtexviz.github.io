@@ -64,6 +64,32 @@ async function findDblpPersons(name, fetchFn) {
         .map(p => ({ ...p, pid: p.iri.replace('https://dblp.org/pid/', '') }));
 }
 
+/** Añade a cada candidato el rango de años y la afiliación principal, si DBLP los tiene (best-effort). */
+async function enrichDblpPersons(persons, fetchFn) {
+    const values = persons.map(p => `<${p.iri}>`).join(' ');   // los IRIs ya se validaron en findDblpPersons
+    const yearsQuery = DBLP_PREFIX + `PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?person (MIN(?yr) AS ?minYear) (MAX(?yr) AS ?maxYear) WHERE {
+  VALUES ?person { ${values} }
+  ?pub dblp:authoredBy ?person ; dblp:yearOfPublication ?y .
+  BIND(xsd:integer(STR(?y)) AS ?yr)
+} GROUP BY ?person`;
+    const affQuery = DBLP_PREFIX + `SELECT ?person (SAMPLE(?a) AS ?aff) WHERE {
+  VALUES ?person { ${values} }
+  ?person dblp:hasAffiliation ?af . ?af a dblp:PrimaryAffiliation ; dblp:affiliationInstitutionRawString ?a .
+} GROUP BY ?person`;
+    const [years, affs] = await Promise.allSettled([dblpSparql(yearsQuery, fetchFn), dblpSparql(affQuery, fetchFn)]);
+    const byIri = new Map(persons.map(p => [p.iri, p]));
+    if (years.status === 'fulfilled') for (const r of years.value) {
+        const p = byIri.get(val(r, 'person'));
+        if (p) { p.minYear = parseInt(val(r, 'minYear'), 10) || null; p.maxYear = parseInt(val(r, 'maxYear'), 10) || null; }
+    }
+    if (affs.status === 'fulfilled') for (const r of affs.value) {
+        const p = byIri.get(val(r, 'person'));
+        if (p) p.affiliation = val(r, 'aff') || null;
+    }
+    return persons;
+}
+
 async function fetchDblpPublications(personIri, fetchFn) {
     const pubsQuery = DBLP_PREFIX + `SELECT ?pub
   (SAMPLE(?t) AS ?title) (SAMPLE(?y) AS ?year) (SAMPLE(?m) AS ?month) (SAMPLE(?pg) AS ?pages)
@@ -152,17 +178,33 @@ function publicationToBibtex({ row, authors }) {
 /**
  * Obtiene todas las publicaciones de un investigador de DBLP como texto BibTeX.
  * @param {string} authorName Nombre tal y como figura en DBLP (p. ej. "José Miguel Horcas")
- * @returns {Promise<{bibtex:string, pid:string, name:string, count:number, others:number}>}
- * @throws {DblpError} code 'not_found' | 'empty' | 'network'
+ * @param {{fetchFn?: Function, choose?: (candidates: Array) => Promise<Object|null>}} [options]
+ *        choose: si hay varios perfiles con ese nombre se llama con la lista de candidatos
+ *        ({pid, name, count, minYear, maxYear, affiliation}) y debe devolver el elegido, o null para cancelar.
+ *        Sin choose se usa el perfil con más publicaciones.
+ * @returns {Promise<{bibtex:string, pid:string, name:string, count:number, others:number, chosenByUser:boolean}>}
+ * @throws {DblpError} code 'not_found' | 'empty' | 'network' | 'cancelled'
  */
-async function getAuthorBibtex(authorName, fetchFn = fetch) {
+async function getAuthorBibtex(authorName, { fetchFn = fetch, choose } = {}) {
     const persons = await findDblpPersons(authorName, fetchFn);
     if (!persons.length) throw new DblpError('not_found', `Researcher "${authorName}" not found in DBLP. Please upload a .bib file.`);
-    const best = persons[0];   // homónimos: el perfil con más publicaciones
+
+    // Perfiles sin publicaciones (p. ej. alias) no aportan nada al elegir
+    const withPubs = persons.filter(p => p.count > 0);
+    const candidates = withPubs.length ? withPubs : persons;
+
+    let best = candidates[0], chosenByUser = false;   // por defecto: el de más publicaciones
+    if (candidates.length > 1 && typeof choose === 'function') {
+        await enrichDblpPersons(candidates, fetchFn);
+        best = await choose(candidates);
+        if (!best) throw new DblpError('cancelled', 'Selection cancelled');
+        chosenByUser = true;
+    }
+
     const pubs = await fetchDblpPublications(best.iri, fetchFn);
     if (!pubs.length) throw new DblpError('empty', `No publications found in DBLP for "${authorName}". Please upload a .bib file.`);
     const bibtex = pubs.map(publicationToBibtex).join('\n\n') + '\n';
-    return { bibtex, pid: best.pid, name: best.name, count: pubs.length, others: persons.length - 1 };
+    return { bibtex, pid: best.pid, name: best.name, count: pubs.length, others: candidates.length - 1, chosenByUser };
 }
 
 if (typeof module !== 'undefined') module.exports = { getAuthorBibtex, publicationToBibtex, nameVariants, DblpError };

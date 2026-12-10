@@ -19,7 +19,7 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
 
-    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="stylesheet" href="static/css/style.css?v=20261210">
 </head>
 <body>
     <!-- Título y subtítulo centrados -->
@@ -72,7 +72,7 @@
                     </div>
 
                     <!-- Contenido de About / Help -->
-                    <div class="tab-pane fade" id="about" role="tabpanel">
+                    <div class="tab-pane fade" id="about" role="tabpanel" style="text-align: justify;">
                         <div id="aboutContent"></div>
                     </div>
                 </div>
@@ -92,8 +92,31 @@
                                 </svg>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
+                                <li><h6 class="dropdown-header">View</h6></li>
+                                <li>
+                                    <label class="dropdown-item" for="optFitWidth" title="Scale the chart to the panel width instead of showing a horizontal scrollbar">
+                                        <input type="checkbox" class="form-check-input me-2" id="optFitWidth">Fit chart to width
+                                    </label>
+                                </li>
+                                <li>
+                                    <label class="dropdown-item" for="optLegendRight" title="Legend at the right end of the chart (scrolls with it)">
+                                        <input type="radio" class="form-check-input me-2" name="optLegendPos" id="optLegendRight" value="right" checked>Legend at the right
+                                    </label>
+                                </li>
+                                <li>
+                                    <label class="dropdown-item" for="optLegendBottom" title="Legend below the chart, always visible">
+                                        <input type="radio" class="form-check-input me-2" name="optLegendPos" id="optLegendBottom" value="bottom">Legend below the chart
+                                    </label>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><h6 class="dropdown-header">Export</h6></li>
                                 <li><a class="dropdown-item" href="#" id="downloadBib">Download as BibTex</a></li>
-                                <div class="dropdown-divider"></div>
+                                <li>
+                                    <label class="dropdown-item" for="optLegendExport" title="Applies to SVG, PNG and PDF">
+                                        <input type="checkbox" class="form-check-input me-2" id="optLegendExport" checked>Include legend in image exports
+                                    </label>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item" href="#" id="downloadSvg">Download as SVG</a></li>
                                 <li><a class="dropdown-item" href="#" id="downloadPng">Download as PNG</a></li>
                                 <li><a class="dropdown-item" href="#" id="downloadPdf">Download as PDF</a></li>
@@ -101,10 +124,15 @@
                         </div>
                         </div>
                     </div>
-                    <div class="card-body" style="overflow-x: auto;">
-                        <div style="min-width: 1200px;">
-                            <svg id="chart"></svg>
-                        </div> 
+                    <!-- Los estilos de esta zona los gestiona viewOptions.js (applyChartLayout); los inline son el valor por defecto -->
+                    <div class="card-body chart-container" id="chartArea" style="min-width: 0;">
+                        <div id="chartScroll" style="overflow-x: auto; max-width: 100%;">
+                            <div id="chartRow" style="display: flex; align-items: flex-start; width: max-content;">
+                                <svg id="chart" style="display: block; flex: none;"></svg>
+                                <svg id="legend" style="display: block; flex: none;"></svg>
+                            </div>
+                        </div>
+                        <div id="legendBelow"></div>
                     </div>
                 </div>
             </div>
@@ -134,6 +162,25 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <!-- Selección de perfil de DBLP cuando hay homónimos -->
+    <div class="modal fade" id="dblpPickerModal" tabindex="-1" aria-labelledby="dblpPickerTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="dblpPickerTitle">Which DBLP profile is yours?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted" id="dblpPickerIntro"></p>
+                    <div class="list-group" id="dblpPickerList"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
 
     <!-- FileSaver, PDFKit -->
@@ -144,15 +191,16 @@
     <!-- Para exportar a PDF los emojis -->
      <script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js"></script>
 
-    <script defer src="static/js/about.js"></script>
-    <script defer src="static/js/icore.js"></script>
-    <script defer src="static/js/utils.js"></script>
-    <script defer src="static/js/dblp.js"></script>
-    <script defer src="static/js/persistence.js"></script>
-    <script defer src="static/js/citations.js"></script>
-    <script defer src="static/js/main.js"></script>
-    <script defer src="static/js/drawPublications.js"></script>
+    <script defer src="static/js/about.js?v=20261210"></script>
+    <script defer src="static/js/icore.js?v=20261210"></script>
+    <script defer src="static/js/utils.js?v=20261210"></script>
+    <script defer src="static/js/dblp.js?v=20261210"></script>
+    <script defer src="static/js/viewOptions.js?v=20261210"></script>
+    <script defer src="static/js/persistence.js?v=20261210"></script>
+    <script defer src="static/js/citations.js?v=20261210"></script>
+    <script defer src="static/js/main.js?v=20261210"></script>
+    <script defer src="static/js/drawPublications.js?v=20261210"></script>
     <script defer src="static/vendor/bibtexParse.js"></script>
-    <script defer src="static/js/bibToJSON.js"></script>
+    <script defer src="static/js/bibToJSON.js?v=20261210"></script>
 </body>
 </html>
