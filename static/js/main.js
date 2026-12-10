@@ -41,6 +41,12 @@ const customAcronyms = {
         const researcherName = document.getElementById('researcherName').value;
         const bibFile = document.getElementById('bibFile').files[0];
 
+        // Sin .bib subido: se cargan las publicaciones desde DBLP (endpoint SPARQL)
+        if (!bibFile) {
+            loadFromDblp(researcherName);
+            return;
+        }
+
         const reader = new FileReader();
         reader.onload = (e) => {
             loadBibtex(e.target.result, researcherName);
@@ -104,7 +110,10 @@ const customAcronyms = {
                     alert("Error loading the BibTeX file from the URL. Please upload the .bib file manually.");
                 });
         }
-        // Sin "source" ya no se busca en DBLP: el usuario debe subir su .bib.
+        else {
+            // Sin "source": se buscan las publicaciones en DBLP por nombre
+            loadFromDblp(researcherNameParam);
+        }
     }
 
 });
@@ -178,6 +187,34 @@ function processBibtexFile(bibtexContent, researcherName) {
     alert('Error processing the .bib file. Please check the format.');
     return [];
   }
+}
+
+async function loadFromDblp(researcherName) {
+    const button = document.querySelector('#dataForm button[type="submit"]');
+    const notice = document.getElementById('dblpNotice');
+    const label = button ? button.textContent : '';
+    if (button) { button.disabled = true; button.textContent = 'Loading from DBLP…'; }
+    if (notice) notice.textContent = '';
+    try {
+        const result = await getAuthorBibtex(researcherName);
+        loadBibtex(result.bibtex, researcherName);
+        if (notice) {
+            // Se informa del perfil usado para que el usuario pueda comprobar que es el suyo (homónimos)
+            const link = document.createElement('a');
+            link.href = `https://dblp.org/pid/${result.pid}.html`;
+            link.target = '_blank'; link.rel = 'noopener';
+            link.textContent = result.name;
+            notice.append(`Loaded ${result.count} publications from DBLP profile: `, link,
+                result.others > 0 ? ` (${result.others} other profile(s) share this name; if this is not you, upload your .bib file)` : '');
+        }
+    } catch (error) {
+        console.error('DBLP error:', error);
+        alert(error.code === 'network' || !error.code
+            ? `Could not load the publications from DBLP (${error.message}). Please upload a .bib file.`
+            : error.message);
+    } finally {
+        if (button) { button.disabled = false; button.textContent = label; }
+    }
 }
 
 function loadBibtex(content, researcherName) {

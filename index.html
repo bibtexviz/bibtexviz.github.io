@@ -58,321 +58,22 @@
                                     </div>
                                 </div>
                                 <div class="mb-3">
-                                    <label for="bibFile" class="form-label">Upload .bib file</label>
-                                    <input class="form-control" type="file" id="bibFile" accept=".bib" required>
-                                    <div class="invalid-feedback">
-                                        Please, select a .bib file.
-                                    </div>
+                                    <label for="bibFile" class="form-label">Upload .bib file <span class="text-muted">(optional)</span></label>
+                                    <input class="form-control" type="file" id="bibFile" accept=".bib">
                                     <div class="form-text">
-                                        Don't have one? Open your profile on <a href="https://dblp.org/" target="_blank" rel="noopener">DBLP</a>
-                                        and download your BibTeX.
+                                        Leave it empty to load your publications directly from <a href="https://dblp.org/" target="_blank" rel="noopener">DBLP</a>,
+                                        using your name exactly as DBLP spells it (including accents).
                                     </div>
                                 </div>
                                 <button type="submit" class="btn btn-primary">Submit</button>
+                                <div id="dblpNotice" class="form-text mt-2" aria-live="polite"></div>
                             </form>
                         </div>
                     </div>
 
                     <!-- Contenido de About / Help -->
                     <div class="tab-pane fade" id="about" role="tabpanel">
-                        <div class="card">
-                            <div class="card-body">
-                            
-                               <div class="d-flex align-items-start">
-                                    <img class="img-fluid me-3" src="static/images/bibtexviz_logo_recortado.png" alt="BibTexViz logo" width="200px">
-                                    <p class="card-text">
-                                        <strong>BibTexViz</strong> is a tool that transforms <code>.bib</code> files into interactive visualizations for exploring and analyzing research productivity. It offers an intuitive overview of the research publication landscape over the years, allowing users to quickly identify the most significant publications and understand their context.
-                                        This web application runs entirely on the client side, requiring no server, and leverages HTML, CSS, JavaScript, and the D3.js library to render the visualizations.
-                                    </p>
-                                    
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">Researcher information</h5>
-                                The input form contains two fields:
-                                <ul class="card-text">
-                                    <li>
-                                        <strong>Researcher (required):</strong> It is used to determine the author's position among the total number of authors in each publication.
-                                    </li>
-                                    <li>
-                                        <strong>.bib file (required):</strong> The <code>.bib</code> file is used to extract the researcher's publications.
-                                            You can download it from <a href="https://dblp.org/">DBLP</a>, but note that DBLP may not list all publications or may contain incomplete BibTeX entries.
-                                            Editing the file lets you customize entries and include additional information not available in DBLP (see the sections below).
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">Visualization of a publication</h5>
-                                <p class="card-text">
-                                    Publications are shown as colored squares in a bar chart timeline.
-                                    Each bar represents a year, with all publications for that year stacked vertically.
-                                    Within a year, publications are ordered from top to bottom by type, ranking, awards, and date, in that order of precedence.
-                                    The type order is specified in the following section.
-                                    Each square is interactive, allowing you to click and view publication details such as title, authors, DOI, and more.
-                                </p>
-                                <p class="card-text">
-                                    Additionally, citation metrics can be displayed for publications using the
-                                    <strong>Show citations</strong> button. When enabled, the number of citations
-                                    (including self-citations) and the number excluding self-citations are shown
-                                    below the publication ranking.
-                                </p>
-                                <p class="card-text">
-                                    <img class="img-fluid" src="static/images/publication_schema.png" alt="Visualization example">
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">Citations</h5>
-
-                                <p class="card-text">
-                                    BibTexViz can retrieve citation metrics for publications using
-                                    <a href="https://openalex.org/" target="_blank" rel="noopener">OpenAlex</a>,
-                                    an open and freely accessible bibliographic database.
-                                    To retrieve citation information, click the
-                                    <strong>❝ Show citations</strong> button in the Publications panel.
-                                    No citation requests are made until this button is clicked.
-                                </p>
-
-                                <p class="card-text">
-                                    For each publication, two citation counts are displayed:
-                                </p>
-
-                                <ul class="card-text">
-                                    <li>
-                                        <strong>Total citations:</strong> The total number of works
-                                        citing the publication, including self-citations.
-                                    </li>
-                                    <li>
-                                        <strong>Citations excluding self-citations:</strong>
-                                        The number of citing works that do not share any authors
-                                        with the cited publication.
-                                    </li>
-                                </ul>
-
-                                <p class="card-text">
-                                    The two values are displayed below the publication ranking,
-                                    using the format <code>❝ 42 / 35</code>, where the first number
-                                    represents total citations and the second represents citations
-                                    excluding self-citations.
-                                </p>
-
-                                <p class="card-text">
-                                    <strong>Limitations:</strong>
-                                </p>
-                                <ul class="card-text">
-                                    <li>
-                                        Citation information is retrieved using the publication's DOI.
-                                        Publications without a DOI cannot currently be matched and
-                                        will not display citation counts.
-                                    </li>
-                                    <li>
-                                        Self-citations are identified through author matching in
-                                        OpenAlex. Since author disambiguation is not perfect,
-                                        these values should be considered estimates rather than
-                                        definitive counts.
-                                    </li>
-                                    <li>
-                                        Citation data is retrieved on demand and cached locally
-                                        in the browser for seven days to avoid unnecessary API requests.
-                                    </li>
-                                </ul>
-
-                                <p class="card-text">
-                                    Citation information is also included in the publication details
-                                    modal whenever available.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">Publication type</h5>
-                                <p class="card-text">The type of a publication is automatically extracted from the BibTeX entry and encoded with colors following a schema similar to that used by <a href="https://dblp.org/">DBLP</a>.
-                                    <div class="color-legend" style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
-                                    
-                                    
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <div style="width: 20px; height: 20px; background-color: #ffd500;"></div>
-                                        <div>
-                                            <strong>Book and PhD thesis</strong>
-                                            <small>From BibTeX entry <code>@book</code> or <code>@phdthesis</code></small>
-                                        </div>
-                                    </div>
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <div style="width: 20px; height: 20px; background-color: #c32b72;"></div>
-                                        <div>
-                                            <strong>Journal</strong>
-                                            <small>From BibTeX entry <code>@article</code></small>
-                                        </div>
-                                    </div>
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <div style="width: 20px; height: 20px; background-color: #196ca3;"></div>
-                                        <div>
-                                            <strong>International conference</strong>
-                                            <small>From BibTeX entry <code>@inproceedings</code></small>
-                                        </div>
-                                    </div>
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <div style="width: 20px; height: 20px; background-color: #2ecc71;"></div>
-                                        <div>
-                                            <strong>International workshop</strong>
-                                            <small>From BibTeX entry <code>@inproceedings</code> with the <code>Workshop</code> or <code>WS</code> word in the <code>booktitle</code></small>
-                                        </div>
-                                    </div>
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <div style="width: 20px; height: 20px; background-color: #e68019;"></div>
-                                        <div>
-                                            <strong>National conference</strong>
-                                            <small>From BibTeX entry <code>@inproceedings</code>, requires <code>scope={national}</code> in the entry (not present in DBLP)</small>
-                                        </div>
-                                    </div>
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <div style="width: 20px; height: 20px; background-color: #885522;"></div>
-                                        <div>
-                                            <strong>Data and artifacts</strong>
-                                            <small>From BibTeX entry <code>@misc</code> with <code>publisher={Zenodo}</code></small>
-                                        </div>
-                                    </div>
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <div style="width: 20px; height: 20px; background-color: #33c3ba;"></div>
-                                        <div>
-                                            <strong>Editorship</strong>
-                                            <small>From BibTeX entry <code>@proceedings</code></small>
-                                        </div>
-                                    </div>
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <div style="width: 20px; height: 20px; background-color: #606b70;"></div>
-                                        <div>
-                                            <strong>Informal and other publications</strong>
-                                            <small>Other BibTeX entries such as <code>@article</code> with <code>journal={CoRR}</code>, <code>@techreport</code>, <code>@misc</code>, etc.</small>
-                                        </div>
-                                    </div>
-                                </div>
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">Ranking</h5>
-                                <ul class="card-text">
-                                    <li>
-                                        <strong>Journals:</strong> The ranking is based on the <a href="https://clarivate.com/academia-government/scientific-and-academic-research/research-funding-analytics/journal-citation-reports/">Journal Citation Reports (JCR)</a>, which indicate their quartile (Q1 to Q4).
-                                    Since there is currently no free public API for JCR, this information cannot be obtained automatically. It must be manually added to the BibTeX entry, for example: <code>jcr={Q1}</code>. More detailed information can also be included and will be shown in the publication details, e.g., <code>jcr={Q1 (9/131) Computer Science, Software Engineering. Impact factor: 6.5}</code>, as long as it starts with the quartile.
-                                    Non-indexed journals are indicated as <code>jcr={}</code> and appear in the visualization with a <code>-</code>, while if the <code>jcr</code> field is missing, the ranking is considered unknown and shown as <code>?</code>.
-                                    </li>
-                                    <li>
-                                        <strong>Conferences:</strong> The ranking is based on the <a href="https://portal.core.edu.au/conf-ranks/">ICORE ranking</a>, which classifies conferences from A* to C.
-                                    This information is automatically extracted from the .csv file provided on the ICORE portal.
-                                    Non-indexed conferences are displayed with a <code>-</code> in the visualization.
-                                    </li>
-                                    <li>
-                                        <strong>Others:</strong> Other publications are not ranked by default and appear with a <code>-</code> in the visualization. However, you can specify their ranking using a <code>calification</code> BibTex entry. For example, to indicate the rating of a PhD thesis, use <code>calification={Cum Laude}</code>, which will display "Cum Laude" as its ranking in the visualization.
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">Venue</h5>
-                                <p class="card-text">The venue of a publication is automatically extracted from the BibTeX entry and displayed at the bottom-right corner of the square. Its value depends on the publication type:</p>
-                                <ul class="card-text">
-                                <li>
-                                    <strong>Journals:</strong> Taken from the <code>journal</code> field.
-                                </li>
-                                <li>
-                                    <strong>Conferences:</strong> Taken from the <code>booktitle</code> field.
-                                </li>
-                                <li>
-                                    <strong>Books and PhDThesis:</strong> Displays <code>Book</code> or <code>PhD Thesis</code>, respectively.
-                                </li>
-                                <li>
-                                    <strong>Others:</strong> Taken from the <code>journal</code> or <code>booktitle</code> field.
-                                </li>
-                                </ul>
-                                In all cases, if the value of the <code>journal</code> or <code>booktitle</code> field has fewer than 25 characters, it is shown as is. Otherwise, an acronym within that field, usually enclosed in parentheses, is searched and used. If no explicit acronym is found, one is generated automatically.
-                                Additionally, if you want to include more details, such as the conference track name or whether it is a short paper, you can use the <code>track</code> field.
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">Authors</h5>
-                                    <p class="card-text">At the bottom-left corner of the square, both the researcher's position and the total number of authors are displayed. If the researcher's name is not found in the <code>author</code> field, only the total number of authors is shown.</p>
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">Awards</h5>
-                                    <p class="card-text">Awards are extracted from the <code>awards</code> field, where you can list any number of awards separated by commas. In the visualization, three types of awards are distinguished:</p>
-                                    <ul class="card-text">
-                                        <li>
-                                            <strong>🏆 Best paper awards:</strong> For conference publications.
-                                        </li>
-                                        <li>
-                                            <strong>🏅 Other awards:</strong> For books and PhD theses.
-                                        </li>
-                                        <li>
-                                            <strong>🥈 Runner-up awards:</strong> For all types of publications.
-                                        </li>
-                                    </ul>
-                                    Example: <code>awards={Best Paper Award, Best Presentation Award}</code>. In this case, two 🏆 icons will appear in the visualization.
-                                    <br>
-                                    Runner-ups are identified by looking for keywords such as "runner-up", "runner up", "second best paper", "second award", "second prize", "third prize", "third best paper", or "honorable mention", in the award names.
-                                </div>
-                        </div>
-
-                         <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">Special issues</h5>
-                                    <p class="card-text">Information about special issue of journals can be added using the <code>specialissue</code> field.</p>
-                                    Example: <code>specialissue={Special Issue on Data Visualization for Research}</code>.
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">Badges</h5>
-                                    <p class="card-text">Icon badges for the publications can be added using the non-standard <code>badges</code> field (ignored by standard BibTeX styles, so it does not conflict with other tools), where multiple badges can be listed, separated by commas. The following values are supported:</p>
-                                    <ul class="card-text">
-                                        <li>
-                                            👥 <code>external collaboration</code>: Indicates that at least one co-author belongs to a different institution than the researcher.
-                                        </li>
-                                        <li>
-                                            🏢 <code>industry collaboration</code>: Indicates that at least one co-author is affiliated with a company.
-                                        </li>
-                                        <li>
-                                            🗺️ <code>international stay result</code>: Indicates that the publication is the outcome of an international research stay or internship carried out by the researcher.
-                                        </li>
-                                    </ul>
-                                    Example: <code>badges={external collaboration, industry collaboration}</code>. In this case, the icons 👥🏢 will appear in the visualization.
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">Contact</h5>
-                                <p class="card-text">
-                                    For questions, feedback, or bug reports, you can contact 
-                                    <a href="https://sites.google.com/view/josemiguelhorcas" target="_blank">José Miguel Horcas</a> 
-                                    by email or open an issue on GitHub.
-                                </p>
-                                <a href="mailto:&#104;&#111;&#114;&#099;&#097;&#115;&#064;&#117;&#109;&#097;&#046;&#101;&#115;?subject=[BibTexViz]"
-                                class="btn btn-outline-dark" role="button" aria-pressed="true">📧 Email</a>
-                                <a href="https://github.com/bibtexviz/bibtexviz.github.io/issues" 
-                                class="btn btn-outline-dark" role="button" aria-pressed="true" target="_blank">🐙 GitHub Issues</a>
-                            </div>
-                        </div>
+                        <div id="aboutContent"></div>
                     </div>
                 </div>
             </div>
@@ -413,7 +114,7 @@
 
     <!-- Footer -->
     <footer class="bg-dark text-white text-center py-3 mt-4">
-        &copy; 2025 José Miguel Horcas. All rights reserved.
+        &copy; 2027 José Miguel Horcas. All rights reserved.
     </footer>
 
     <!-- Modal for publication details -->
@@ -443,8 +144,10 @@
     <!-- Para exportar a PDF los emojis -->
      <script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js"></script>
 
+    <script defer src="static/js/about.js"></script>
     <script defer src="static/js/icore.js"></script>
     <script defer src="static/js/utils.js"></script>
+    <script defer src="static/js/dblp.js"></script>
     <script defer src="static/js/persistence.js"></script>
     <script defer src="static/js/citations.js"></script>
     <script defer src="static/js/main.js"></script>
