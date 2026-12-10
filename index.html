@@ -19,6 +19,8 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
     <link rel="stylesheet" href="static/css/style.css?v=20261210">
 </head>
 <body>
@@ -74,6 +76,38 @@
                     <!-- Contenido de About / Help -->
                     <div class="tab-pane fade" id="about" role="tabpanel" style="text-align: justify;">
                         <div id="aboutContent"></div>
+                    </div>
+                </div>
+                <!-- Cite BibTexViz -->
+                <div class="card mt-3 mb-3">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="bi bi-journal-text"></i> Cite BibTexViz
+                        </h6>
+
+                        <p class="card-text small mb-2">
+                            If you use BibTexViz in your research, please cite its
+                            accompanying publication:
+                        </p>
+
+                        <p class="small mb-3">
+                            <strong>José Miguel Horcas.</strong>
+                            BibTexViz: Visualizing Research Productivity with Open Science Data.
+                            <em>ERCIM News</em>, 144, April 2026, pp. 10–12.
+                        </p>
+
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="https://ercim-news.ercim.eu/en144/special/bibtexviz-visualizing-research-productivity-with-open-science-data"
+                            target="_blank" rel="noopener"
+                            class="btn btn-sm btn-outline-dark">
+                                <i class="bi bi-box-arrow-up-right"></i> Read article
+                            </a>
+
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-dark copy-bibtex">
+                                <i class="bi bi-clipboard"></i> Copy BibTeX
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -192,6 +226,7 @@
      <script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js"></script>
 
     <script defer src="static/js/about.js?v=20261210"></script>
+    <script defer src="static/js/bibtex.js"></script>
     <script defer src="static/js/icore.js?v=20261210"></script>
     <script defer src="static/js/utils.js?v=20261210"></script>
     <script defer src="static/js/dblp.js?v=20261210"></script>
