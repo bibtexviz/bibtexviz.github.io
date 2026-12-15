@@ -186,7 +186,7 @@ function processBibtexFile(bibtexContent, researcherName) {
         volume: pub.entryTags?.volume || '',
         calification: pub.entryTags?.calification || '',
         pages: pub.entryTags?.pages || '',
-        specialissue: pub.entryTags?.specialissue || '',
+        specialissue: pub.entryTags?.issuetitle || '',
         bibtexContent: generateBibtex(pub),
       };
     });
