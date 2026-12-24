@@ -1,5 +1,5 @@
 // Definición de la función para dibujar el gráfico
-function drawChart(publications, chartId, legendId = "#legend", rankingSource = "JCR") {
+function drawChart(publications, chartId, legendId = "#legend", rankingSource = "JCR", sortByCitations = false) {
     // Si no hay publicaciones, limpiamos el SVG y salimos
     if (!publications || publications.length === 0) {
         d3.select(chartId).html(''); // Limpia el SVG
@@ -109,33 +109,59 @@ function drawChart(publications, chartId, legendId = "#legend", rankingSource = 
     const groupedByYear = allYears.map(year => [year, pubMap.get(year) || []]);
 
 
-    // Ordenar por tipo, ranking y fecha
-    groupedByYear.forEach(([year, pubs]) => {
+    // Premios: 0 = algún premio, 1 = solo runner-up / candidato, 2 = ninguno
+    const isRunnerUp = award => RUNNER_UP_AWARD_NAMES.some(name => award.toLowerCase().includes(name));
+    const awardLevel = d => !d.awards?.length ? 2 : d.awards.every(isRunnerUp) ? 1 : 0;
+    const isThesis = d => d.acronym === 'PhD Thesis';
+
+    // "2/5" -> segundo de cinco autores; "5" -> cinco autores, sin encontrar al investigador (va detrás)
+    const authorInfo = d => {
+        const parts = String(d.authorPosition || '').split('/').map(Number);
+        return parts.length === 2 ? { position: parts[0], total: parts[1] } : { position: Infinity, total: parts[0] || Infinity };
+    };
+
+    // Comparadores: negativo = "a" va antes (más arriba)
+    const ascending = value => (a, b) => { const x = value(a), y = value(b); return x < y ? -1 : x > y ? 1 : 0; };
+    const byAwardLevel = ascending(awardLevel);
+    const byNumberOfAwards = ascending(d => -(d.awards?.length || 0));
+    const byQuartile = ascending(d => quartileOrder[d.quartile] ?? quartileOrder['-']);
+    const byRelativePosition = ascending(d => d.relativePosition ?? Infinity);
+    const byIcore = ascending(d => icoreOrder[d.icore] ?? icoreOrder['-']);
+
+    const comparatorsByType = {
+        // Cuartil y, a igual cuartil, posición relativa en su categoría (9/131 antes que 23/128)
+        journal: [byQuartile, byRelativePosition, byAwardLevel, byNumberOfAwards],
+        // Premiados, runner-up y resto; dentro de cada grupo, por ICORE (que no publica posiciones, solo la letra)
+        conference: [byAwardLevel, byIcore, byNumberOfAwards],
+        workshop: [byAwardLevel, byIcore, byNumberOfAwards],
+        book: [ascending(d => isThesis(d) ? 0 : 1), byAwardLevel, byNumberOfAwards],
+    };
+    const defaultComparators = [byAwardLevel, byNumberOfAwards];
+
+    // Desempates comunes: menos autores, el investigador más al principio y, por último, lo más reciente
+    const tieBreakers = [
+        ascending(d => authorInfo(d).total),
+        ascending(d => authorInfo(d).position),
+        ascending(d => -new Date(d.date)),
+    ];
+
+    const byCitations = ascending(d => -(d.citations?.total ?? -1));   // sin datos de citas, al final
+    const byType = ascending(d => typeOrder[d.type]);
+
+    // Ordenar cada año por tipo y, dentro de él, con sus criterios (o antes que nada por citas, si se elige en el menú)
+    groupedByYear.forEach(([, pubs]) => {
         pubs.sort((a, b) => {
-            // 1. Ordenar por tipo de publicación (de mayor a menor prestigio)
-            const typeCmp = typeOrder[a.type] - typeOrder[b.type];
-            if (typeCmp !== 0) return typeCmp;
-
-            // 2. Si son del mismo tipo, ordenar por quartil o i-core (de mayor a menor prestigio)
-            if (a.type === 'journal') {
-                const quartileCmp = (quartileOrder[a.quartile] ?? quartileOrder['-']) - (quartileOrder[b.quartile] ?? quartileOrder['-']);
-                if (quartileCmp !== 0) return quartileCmp;
-            } else if (['conference', 'workshop'].includes(a.type)) {
-                // Se ha añadido la lógica para ordenar por icore
-                const icoreCmp = (icoreOrder[a.icore] ?? icoreOrder['-']) - (icoreOrder[b.icore] ?? icoreOrder['-']);
-                if (icoreCmp !== 0) return icoreCmp;
-
-                // 2.1. Si hay empate en ICORE, ordenar por número de premios (más premios primero)
-                const awardsA = a.awards ? a.awards.length : 0;
-                const awardsB = b.awards ? b.awards.length : 0;
-                const awardsCmp = awardsB - awardsA; // descendente
-                if (awardsCmp !== 0) return awardsCmp;
+            const comparators = [
+                ...(sortByCitations ? [byCitations] : []),
+                byType,
+                ...(comparatorsByType[a.type] || defaultComparators),   // solo se llega aquí si son del mismo tipo
+                ...tieBreakers,
+            ];
+            for (const compare of comparators) {
+                const result = compare(a, b);
+                if (result !== 0) return result;
             }
-
-            // 3. Si todo lo anterior es igual, ordenar por fecha (de más reciente a más antiguo)
-            const dateA = new Date(a.date);
-            const dateB = new Date(b.date);
-            return dateB - dateA;
+            return 0;
         });
     });
 

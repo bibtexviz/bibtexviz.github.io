@@ -47,7 +47,17 @@ The server hosting the `.bib` file must allow cross-origin requests (CORS).
 
 <img src="static/images/publication_schema.png" alt="Elements of a publication square: badges, awards, ranking, citations, author position, and venue" width="600">
 
-Within each year, publications are sorted by type, ranking, awards (conferences and workshops), and date. The type is inferred from the BibTeX entry:
+Within each year, publications are sorted by type, in the order of the table below, and then:
+
+- **Journals:** by quartile and, within the same quartile, by relative position in their category (`9/131` goes before `23/128`). It is read from the `jcr` field. For SJR, it is estimated from the SJR values of the journals in each category.
+- **Conferences and workshops:** awarded publications first, then runner-ups, then the rest. Within each group, by ICORE ranking.
+- **Others:** awarded publications first, then runner-ups, then the rest. The PhD thesis always goes before books.
+
+Ties are resolved by fewer authors, then by the researcher's position among the authors, and finally by date.
+
+With **⋮ → Sort by citations**, they are sorted by total citations instead, regardless of their type.
+
+The type is inferred from the BibTeX entry:
 
 | Type | BibTeX entry |
 |---|---|
@@ -66,7 +76,7 @@ Besides the standard fields, BibTexViz recognizes these optional ones:
 
 | Field | Purpose | Example |
 |---|---|---|
-| `jcr` | JCR quartile, optionally followed by details. Must start with the quartile. | `{Q1 (9/131) Computer Science, Software Engineering}` |
+| `jcr` | JCR quartile, optionally followed by the position in the category and other details. Must start with the quartile. | `{Q1 (9/131) Computer Science, Software Engineering}` |
 | `issn` | Journal ISSN, used to find its SJR quartile | `{0164-1212}` |
 | `ranking` | Conference ranking, used when ICORE has none | `{B}` |
 | `calification` | Text shown as the ranking of other publications | `{Cum Laude}` |

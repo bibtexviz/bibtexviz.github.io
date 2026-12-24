@@ -170,6 +170,7 @@ function processBibtexFile(bibtexContent, researcherName) {
         journal: journal,
         booktitle: booktitle,
         quartile: getQuartile(pub.entryTags?.jcr !== undefined ? pub.entryTags?.jcr : '?'),
+        relativePosition: getRelativePosition(pub.entryTags?.jcr),
         jcr: pub.entryTags?.jcr || '',
         issn: pub.entryTags?.issn || '',
         icore: icoreRanking?.rank || null,
@@ -180,8 +181,8 @@ function processBibtexFile(bibtexContent, researcherName) {
         badges: pub.entryTags?.badges || '',
         doi: formatDoiUrl(pub.entryTags?.doi || pub.entryTags?.url || ''),
         year: year,
-        month: pub.entryTags?.month?.charAt(0).toUpperCase() + pub.entryTags?.month?.slice(1) || null,
-        date: pub.entryTags?.month && year ? `${year}-${getMonthNumber(pub.entryTags?.month)}-01` : `${year}-01-01`,
+        month: getMonthName(pub.entryTags?.month) || null,
+        date: pub.entryTags?.month && year ? `${year}-${getMonthNumber(pub.entryTags.month.trim().replace(/\.$/, '')) || '01'}-01` : `${year}-01-01`,
         publisher: normalizeAccents(publisher) || null,
         abstract: pub.entryTags?.abstract || '',
         keywords: pub.entryTags?.keywords ? pub.entryTags.keywords.split(',').map(k => k.trim()).join(', ') : '',
@@ -305,8 +306,19 @@ async function renderPublications() {
         if (id !== renderId) return;   // mientras tanto se cambió de opción o de .bib
     }
     status.textContent = message;
-    drawChart(publications, "#chart", "#legend", source);
-    window.reapplyCitations?.();
+
+    const sortByCitations = !!window.viewOptions?.sortByCitations;
+    const draw = () => {
+        drawChart(publications.map(p => ({ ...p, citations: window.getCitations?.(p) })),
+            "#chart", "#legend", source, sortByCitations);
+        window.reapplyCitations?.();
+    };
+    draw();
+    // Ordenar por citas necesita los datos de OpenAlex: se dibuja ya y se reordena cuando llegan
+    if (sortByCitations && !window.citationsLoaded()) {
+        await window.loadCitations(publications);
+        if (id === renderId) draw();
+    }
 }
 
 function loadBibtex(content, researcherName) {

@@ -36,7 +36,15 @@
                                 <p class="card-text">
                                     Publications are shown as colored squares in a bar chart timeline.
                                     Each bar represents a year, with all publications for that year stacked vertically.
-                                    Within a year, publications are ordered from top to bottom by type, ranking, awards, and date, in that order of precedence.
+                                    Within a year, publications are ordered from top to bottom by type and, within each type, as follows:
+                                </p>
+                                <ul class="card-text">
+                                    <li><strong>Journals:</strong> by quartile and, within the same quartile, by relative position in their category (e.g., 9/131 goes before 23/128).</li>
+                                    <li><strong>Conferences and workshops:</strong> awarded publications first, then runner-ups, then the rest; within each group, by ICORE ranking.</li>
+                                    <li><strong>Others:</strong> awarded publications first, then runner-ups, then the rest. The PhD thesis always goes before books.</li>
+                                </ul>
+                                <p class="card-text">
+                                    Ties are resolved by fewer authors, then by the researcher's position among the authors, and finally by date. Select <em>Sort by citations</em> in the chart menu (⋮) to sort them by total citations instead, regardless of their type.
                                     The type order is specified in the following section.
                                     Each square is interactive, allowing you to click and view publication details such as title, authors, DOI, and more.
                                 </p>
@@ -62,7 +70,7 @@
                                     an open and freely accessible bibliographic database.
                                     To retrieve citation information, click the
                                     <strong>❝ Show citations</strong> button in the Publications panel.
-                                    No citation requests are made until this button is clicked.
+                                    No citation requests are made until this button is clicked or the <em>Sort by citations</em> option is selected.
                                 </p>
 
                                 <p class="card-text">
@@ -300,5 +308,5 @@
                         </div>
 
                         <p class="text-center text-muted small mt-3 mb-0">
-                            BibTexViz 1.3.0 · <a href="https://github.com/bibtexviz/bibtexviz.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+                            BibTexViz 1.4.0 · <a href="https://github.com/bibtexviz/bibtexviz.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
                         </p>

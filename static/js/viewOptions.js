@@ -4,13 +4,14 @@
 //  - legendPosition: 'right' (por defecto, como siempre) = leyenda a la derecha del todo del gráfico;
 //                    'bottom' = leyenda debajo del gráfico, siempre visible y a su tamaño real.
 //  - ranking:        'JCR' (por defecto, campo jcr del .bib) o 'SJR' (SCImago, automático) para las revistas.
+//  - sortByCitations: ordenar cada año por citas (OpenAlex) en lugar de por tipo, premios y ranking.
 //  - legendInExport: incluir la leyenda en las exportaciones SVG / PNG / PDF (en la misma posición que en pantalla).
 //
 // El layout se aplica con estilos en línea desde JavaScript (applyChartLayout) para no depender de
 // reglas CSS: así se comporta igual aunque el navegador tenga en caché una hoja de estilos antigua.
 (function () {
     const KEY = 'bibtexviz:options:v1';
-    const defaults = { fitWidth: false, legendPosition: 'right', legendInExport: true, ranking: 'JCR' };
+    const defaults = { fitWidth: false, legendPosition: 'right', legendInExport: true, ranking: 'JCR', sortByCitations: false };
 
     let opts = { ...defaults };
     try { opts = { ...defaults, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* valores por defecto */ }
@@ -22,6 +23,7 @@
         get fitWidth() { return !!opts.fitWidth; },
         get legendRight() { return opts.legendPosition === 'right'; },
         get ranking() { return opts.ranking; },
+        get sortByCitations() { return !!opts.sortByCitations; },
         get includeLegend() { return opts.legendInExport !== false; },
     };
 
@@ -117,6 +119,14 @@
             [jcr, sjr].forEach(r => r.addEventListener('change', () => {
                 opts.ranking = sjr.checked ? 'SJR' : 'JCR'; save(); window.renderPublications?.();
             }));
+        }
+
+        const byCitations = $('optSortCitations');
+        if (byCitations) {
+            byCitations.checked = window.viewOptions.sortByCitations;
+            byCitations.addEventListener('change', () => {
+                opts.sortByCitations = byCitations.checked; save(); window.renderPublications?.();
+            });
         }
 
         // Marcar una opción no cierra el menú (así se ve el cambio); las descargas sí lo cierran

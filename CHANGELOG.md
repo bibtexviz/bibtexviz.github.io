@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-24
+
+### Added
+
+- *Sort by citations* option in the ⋮ menu, which sorts each year by total citations regardless of the publication type.
+
+### Changed
+
+- Journals with the same quartile are sorted by their relative position in the category.
+- Conferences and workshops are sorted by awards (winners, runner-ups, and the rest) and then by ICORE ranking.
+- Ties are resolved by number of authors, researcher's position, and date.
+- Publication details show the full name of the month.
+
+### Fixed
+
+- Sorting by date of publications whose month is not recognized.
+
 ## [1.3.0] - 2026-12-24
 
 ### Added
@@ -69,8 +86,9 @@ First public version, presented in [ERCIM News 144](https://ercim-news.ercim.eu/
 - Export to SVG, PNG, PDF, and BibTeX.
 - "About / Help" tab.
 
-[Unreleased]: https://github.com/bibtexviz/bibtexviz.github.io/commits/main
-[1.3.0]: https://github.com/bibtexviz/bibtexviz.github.io/compare/ec63ca0...main
-[1.2.0]: https://github.com/bibtexviz/bibtexviz.github.io/compare/50c1543...ec63ca0
-[1.1.0]: https://github.com/bibtexviz/bibtexviz.github.io/compare/617f16e...50c1543
-[1.0.0]: https://github.com/bibtexviz/bibtexviz.github.io/commits/617f16e
+[Unreleased]: https://github.com/bibtexviz/bibtexviz.github.io/compare/v1.4.0...main
+[1.4.0]: https://github.com/bibtexviz/bibtexviz.github.io/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/bibtexviz/bibtexviz.github.io/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/bibtexviz/bibtexviz.github.io/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/bibtexviz/bibtexviz.github.io/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/bibtexviz/bibtexviz.github.io/commits/v1.0.0

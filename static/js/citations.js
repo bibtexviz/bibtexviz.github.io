@@ -119,6 +119,8 @@
     }
 
     let visible = false, loaded = false;
+    let loading = null;      // carga en curso (se comparte si se pide dos veces)
+    let generation = 0;      // cambia con cada .bib, para descartar cargas del anterior
     const $ = id => document.getElementById(id);
 
     function refreshButton() {
@@ -126,27 +128,47 @@
         d3.selectAll('.cite-text').style('display', visible ? null : 'none');
     }
 
-    async function onClick() {
-        if (loaded) { visible = !visible; refreshButton(); return; }
-        const dois = d3.selectAll('.pub-square').data().map(d => extractDoi(d.doi)).filter(Boolean);
+    async function load(publications) {
+        const current = generation, isCurrent = () => current === generation;
+        const dois = publications.map(d => extractDoi(d.doi)).filter(Boolean);
         const btn = $('showCitationsBtn'), status = $('citationsStatus');
         if (!dois.length) { status.textContent = 'No DOIs found'; return; }
         btn.disabled = true; visible = true; refreshButton(); status.textContent = 'Loading…';
         try {
             await fetchCitations(dois, {
-                onItem: updateSquares,
-                onProgress: (a, b) => { status.textContent = a < b ? `${a}/${b}` : ''; },
+                onItem: (doi, c) => { if (isCurrent()) updateSquares(doi, c); },
+                onProgress: (a, b) => { if (isCurrent()) status.textContent = a < b ? `${a}/${b}` : ''; },
             });
+            if (!isCurrent()) return;
             loaded = true; status.textContent = '';
             status.title = 'Source: OpenAlex. Self-citation = citing work shares at least one author with the cited work.';
         } catch (e) {
-            status.textContent = e.code === 'budget' ? 'OpenAlex daily limit reached, try again later' : 'OpenAlex unavailable';
             console.error('Citations error:', e);
-        } finally { btn.disabled = false; }
+            if (isCurrent()) status.textContent = e.code === 'budget' ? 'OpenAlex daily limit reached, try again later' : 'OpenAlex unavailable';
+        } finally { if (isCurrent()) btn.disabled = false; }
+    }
+
+    // Carga y muestra las citas de las publicaciones (también al ordenar por citas). Nunca falla: el error se muestra en pantalla
+    window.loadCitations = publications => {
+        if (!loading) {
+            const mine = load(publications).finally(() => { if (loading === mine) loading = null; });
+            loading = mine;
+        }
+        return loading;
+    };
+    window.citationsLoaded = () => loaded;
+    window.getCitations = pub => shown.get(extractDoi(pub.doi));
+
+    function onClick() {
+        if (!loaded) return window.loadCitations(d3.selectAll('.pub-square').data());
+        visible = !visible; refreshButton();
     }
 
     // Llamada desde loadBibtex(): un .bib nuevo reinicia el estado
-    window.resetCitations = () => { shown.clear(); loaded = false; visible = false; if ($('showCitationsBtn')) { refreshButton(); $('citationsStatus').textContent = ''; } };
+    window.resetCitations = () => {
+        generation++; loading = null; loaded = false; visible = false; shown.clear();
+        if ($('showCitationsBtn')) { $('showCitationsBtn').disabled = false; refreshButton(); $('citationsStatus').textContent = ''; }
+    };
 
     // Tras redibujar el mismo .bib (p. ej. al cambiar entre JCR y SJR) se conservan las citas
     window.reapplyCitations = () => { shown.forEach((c, doi) => updateSquares(doi, c)); if ($('showCitationsBtn')) refreshButton(); };

@@ -373,6 +373,18 @@ function getMonthNumber(monthString) {
   return monthMap[month] || null;
 }
 
+/**
+ * Returns the full name of a month: "sep" -> "September", "3" -> "March".
+ * Values that are not recognized (e.g., "Sep-Oct") are returned as they are, capitalized.
+ */
+function getMonthName(monthString) {
+  const month = String(monthString || '').trim();
+  const number = getMonthNumber(month.replace(/\.$/, ''));
+  if (!number) return month.charAt(0).toUpperCase() + month.slice(1);
+  return ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'][+number - 1];
+}
+
 
 function getEntryType(entryType, journal, booktitle, national, isWorkshop, publisher) {
   if (national) {
@@ -406,6 +418,16 @@ function getQuartile(jcr) {
   } else {
       return jcr.trim().slice(0, 2).toUpperCase();
   }
+}
+
+/**
+ * Returns the relative position of a journal in its JCR category: "Q1 (9/131) ..." -> 9/131.
+ * The ratio makes journals from categories of different sizes comparable (lower is better).
+ * Returns Infinity if the field has no position, so those journals go last within their quartile.
+ */
+function getRelativePosition(jcr) {
+  const match = String(jcr || '').match(/\(\s*(\d+)\s*\/\s*(\d+)\s*\)/);
+  return match && +match[2] > 0 ? match[1] / match[2] : Infinity;
 }
 
 /**

@@ -45,13 +45,27 @@
     function loadEdition(year) {
         return editions[year] ??= loadData(`SJR${year}.js`, year).then(text => {
             const byIssn = new Map(), byTitle = new Map();
-            for (const row of d3.csvParse(text)) {
+            const rows = d3.csvParse(text);
+            for (const row of rows) {
                 for (const i of row.issn.split(' ')) if (i) byIssn.set(i, row);
                 const key = titleKey(row.title);
                 byTitle.set(key, byTitle.has(key) ? null : row);   // título repetido: ambiguo, no se usa
             }
-            return { byIssn, byTitle };
+            return { byIssn, byTitle, rows, categories: new Map() };
         }).catch(e => { delete editions[year]; throw e; });
+    }
+
+    // Mejor posición relativa (puesto / total) de la revista entre sus categorías, según su valor SJR. SCImago no la
+    // publica, así que es aproximada: solo se usa para ordenar revistas del mismo cuartil, no se muestra
+    function relativePosition(row, { rows, categories }) {
+        const names = row.categories.split('; ').map(c => c.match(/^(.*) \(Q[1-4]\)$/)?.[1]).filter(Boolean);
+        return Math.min(...names.map(name => {
+            if (!categories.has(name)) {
+                categories.set(name, rows.filter(r => `; ${r.categories}`.includes(`; ${name} (Q`)).map(r => +r.sjr));
+            }
+            const values = categories.get(name);
+            return (values.filter(v => v > +row.sjr).length + 1) / values.length;
+        }));
     }
 
     // Edición del año de publicación; si no existe, la anterior más próxima; si tampoco, la posterior más próxima
@@ -113,10 +127,11 @@
 
         return publications.map(p => {
             const row = rows.get(p);
-            if (!row) return { ...p, quartile: identified.has(p) ? '-' : '?', sjr: '' };
+            if (!row) return { ...p, quartile: identified.has(p) ? '-' : '?', relativePosition: Infinity, sjr: '' };
             const edition = editionFor(p.year, years);
             return {
                 ...p,
+                relativePosition: relativePosition(row, data[edition]),
                 quartile: /^Q[1-4]$/.test(row.quartile) ? row.quartile : '-',
                 sjr: `${row.quartile} – ${row.categories}. SJR: ${row.sjr || '-'}. Edition: ${edition}` +
                     (edition === p.year ? '' : ` (${p.year} not available)`),
