@@ -192,6 +192,7 @@
                                         <strong>Journals:</strong> The ranking is based on the <a href="https://clarivate.com/academia-government/scientific-and-academic-research/research-funding-analytics/journal-citation-reports/">Journal Citation Reports (JCR)</a>, which indicate their quartile (Q1 to Q4).
                                     Since there is currently no free public API for JCR, this information cannot be obtained automatically. It must be manually added to the BibTeX entry, for example: <code>jcr={Q1}</code>. More detailed information can also be included and will be shown in the publication details, e.g., <code>jcr={Q1 (9/131) Computer Science, Software Engineering. Impact factor: 6.5}</code>, as long as it starts with the quartile.
                                     Non-indexed journals are indicated as <code>jcr={}</code> and appear in the visualization with a <code>-</code>, while if the <code>jcr</code> field is missing, the ranking is considered unknown and shown as <code>?</code>.
+                                    <br>Alternatively, select <em>Journal ranking → SJR</em> in the chart menu (⋮) to use the best quartile of the <a href="https://www.scimagojr.com/">SCImago Journal Rank (SJR)</a>, which is obtained automatically from the journal ISSN, name, or DOI (via <a href="https://openalex.org/">OpenAlex</a>). The edition of the publication year is used or, if not available, the closest one (shown in the publication details). SJR quartiles are based on Scopus and may differ from JCR quartiles. Source: SCImago, (n.d.). <em>SJR — SCImago Journal &amp; Country Rank</em> [Portal]. Retrieved from <a href="https://www.scimagojr.com">https://www.scimagojr.com</a>.
                                     </li>
                                     <li>
                                         <strong>Conferences:</strong> The ranking is based on the <a href="https://portal.core.edu.au/conf-ranks/">ICORE ranking</a>, which classifies conferences from A* to C.
@@ -297,3 +298,7 @@
                                 class="btn btn-outline-dark" role="button" aria-pressed="true" target="_blank">🐙 GitHub Issues</a>
                             </div>
                         </div>
+
+                        <p class="text-center text-muted small mt-3 mb-0">
+                            BibTexViz 1.3.0 · <a href="https://github.com/bibtexviz/bibtexviz.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+                        </p>

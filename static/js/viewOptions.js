@@ -3,22 +3,25 @@
 //                    true = el gráfico se escala (viewBox) para caber en el ancho del panel.
 //  - legendPosition: 'right' (por defecto, como siempre) = leyenda a la derecha del todo del gráfico;
 //                    'bottom' = leyenda debajo del gráfico, siempre visible y a su tamaño real.
+//  - ranking:        'JCR' (por defecto, campo jcr del .bib) o 'SJR' (SCImago, automático) para las revistas.
 //  - legendInExport: incluir la leyenda en las exportaciones SVG / PNG / PDF (en la misma posición que en pantalla).
 //
 // El layout se aplica con estilos en línea desde JavaScript (applyChartLayout) para no depender de
 // reglas CSS: así se comporta igual aunque el navegador tenga en caché una hoja de estilos antigua.
 (function () {
     const KEY = 'bibtexviz:options:v1';
-    const defaults = { fitWidth: false, legendPosition: 'right', legendInExport: true };
+    const defaults = { fitWidth: false, legendPosition: 'right', legendInExport: true, ranking: 'JCR' };
 
     let opts = { ...defaults };
     try { opts = { ...defaults, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* valores por defecto */ }
     if (opts.legendPosition !== 'bottom') opts.legendPosition = 'right';
+    if (opts.ranking !== 'SJR') opts.ranking = 'JCR';
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opts)); } catch { /* sin persistencia */ } };
 
     window.viewOptions = {
         get fitWidth() { return !!opts.fitWidth; },
         get legendRight() { return opts.legendPosition === 'right'; },
+        get ranking() { return opts.ranking; },
         get includeLegend() { return opts.legendInExport !== false; },
     };
 
@@ -106,6 +109,15 @@
             opts.legendPosition = right.checked ? 'right' : 'bottom'; save(); window.applyChartLayout();
         }));
         legendExport.addEventListener('change', () => { opts.legendInExport = legendExport.checked; save(); });
+
+        const jcr = $('optRankingJcr'), sjr = $('optRankingSjr');
+        if (jcr && sjr) {
+            jcr.checked = opts.ranking === 'JCR';
+            sjr.checked = opts.ranking === 'SJR';
+            [jcr, sjr].forEach(r => r.addEventListener('change', () => {
+                opts.ranking = sjr.checked ? 'SJR' : 'JCR'; save(); window.renderPublications?.();
+            }));
+        }
 
         // Marcar una opción no cierra el menú (así se ve el cambio); las descargas sí lo cierran
         document.querySelectorAll('.dropdown-menu label.dropdown-item').forEach(l =>

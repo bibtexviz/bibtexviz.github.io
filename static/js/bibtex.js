@@ -1,7 +1,7 @@
 const bibtexReference = `@article{Horcas2026_BibTexViz,
   author       = {José Miguel Horcas},
   journal      = {ERCIM News},
-  specialissue = {Special Theme on Advancing Open Science},
+  issuetitle   = {Special Theme on Advancing Open Science},
   title        = {BibTexViz: Visualizing Research Productivity with Open Science Data},
   year         = {2026},
   month        = apr,

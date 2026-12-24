@@ -108,7 +108,10 @@
     const fmt = c => c.total == null ? `${GLYPH} –`
         : `${GLYPH} ${c.total} / ${c.external ?? (c.pending ? '…' : '?')}`;
 
+    const shown = new Map();   // doi -> citas ya obtenidas, para recuperarlas si se redibuja el gráfico
+
     function updateSquares(doi, c) {
+        shown.set(doi, c);
         d3.selectAll('.pub-square').filter(d => extractDoi(d.doi) === doi).each(function (d) {
             d.citations = c;
             d3.select(this).select('.cite-text').text(fmt(c));
@@ -143,7 +146,10 @@
     }
 
     // Llamada desde loadBibtex(): un .bib nuevo reinicia el estado
-    window.resetCitations = () => { loaded = false; visible = false; if ($('showCitationsBtn')) { refreshButton(); $('citationsStatus').textContent = ''; } };
+    window.resetCitations = () => { shown.clear(); loaded = false; visible = false; if ($('showCitationsBtn')) { refreshButton(); $('citationsStatus').textContent = ''; } };
+
+    // Tras redibujar el mismo .bib (p. ej. al cambiar entre JCR y SJR) se conservan las citas
+    window.reapplyCitations = () => { shown.forEach((c, doi) => updateSquares(doi, c)); if ($('showCitationsBtn')) refreshButton(); };
 
     if (typeof document !== 'undefined') {
         document.addEventListener('DOMContentLoaded', () => $('showCitationsBtn')?.addEventListener('click', onClick));

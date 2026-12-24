@@ -117,6 +117,7 @@
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <span>Publications</span>
                         <div class="d-flex align-items-center gap-2">
+                        <span id="rankingStatus" class="small text-muted" aria-live="polite"></span>
                         <span id="citationsStatus" class="small text-muted"></span>
                         <button id="showCitationsBtn" type="button" class="btn btn-sm btn-outline-dark" title="Citations: total / excluding self-citations (source: OpenAlex)">❝ Show citations</button>
                         <div class="dropdown">
@@ -140,6 +141,18 @@
                                 <li>
                                     <label class="dropdown-item" for="optLegendBottom" title="Legend below the chart, always visible">
                                         <input type="radio" class="form-check-input me-2" name="optLegendPos" id="optLegendBottom" value="bottom">Legend below the chart
+                                    </label>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><h6 class="dropdown-header">Journal ranking</h6></li>
+                                <li>
+                                    <label class="dropdown-item" for="optRankingJcr" title="Quartile taken from the jcr field of the .bib file">
+                                        <input type="radio" class="form-check-input me-2" name="optRanking" id="optRankingJcr" value="JCR" checked>JCR (from .bib)
+                                    </label>
+                                </li>
+                                <li>
+                                    <label class="dropdown-item" for="optRankingSjr" title="Best quartile in SCImago Journal Rank, obtained automatically">
+                                        <input type="radio" class="form-check-input me-2" name="optRanking" id="optRankingSjr" value="SJR">SJR (SCImago, automatic)
                                     </label>
                                 </li>
                                 <li><hr class="dropdown-divider"></li>
@@ -176,7 +189,7 @@
 
     <!-- Footer -->
     <footer class="bg-dark text-white text-center py-3 mt-4">
-        &copy; 2027 José Miguel Horcas. All rights reserved.
+        &copy; <span id="copyrightYear">2026</span> José Miguel Horcas. All rights reserved.
     </footer>
 
     <!-- Modal for publication details -->
@@ -225,16 +238,17 @@
     <!-- Para exportar a PDF los emojis -->
      <script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js"></script>
 
-    <script defer src="static/js/about.js?v=20261210"></script>
-    <script defer src="static/js/bibtex.js"></script>
+    <script defer src="static/js/about.js?v=20261224c"></script>
+    <script defer src="static/js/bibtex.js?v=20261224c"></script>
     <script defer src="static/js/icore.js?v=20261210"></script>
     <script defer src="static/js/utils.js?v=20261210"></script>
     <script defer src="static/js/dblp.js?v=20261210"></script>
-    <script defer src="static/js/viewOptions.js?v=20261210"></script>
+    <script defer src="static/js/viewOptions.js?v=20261224c"></script>
     <script defer src="static/js/persistence.js?v=20261210"></script>
-    <script defer src="static/js/citations.js?v=20261210"></script>
-    <script defer src="static/js/main.js?v=20261210"></script>
-    <script defer src="static/js/drawPublications.js?v=20261210"></script>
+    <script defer src="static/js/citations.js?v=20261224c"></script>
+    <script defer src="static/js/sjr.js?v=20261224c"></script>
+    <script defer src="static/js/main.js?v=20261224c"></script>
+    <script defer src="static/js/drawPublications.js?v=20261224c"></script>
     <script defer src="static/vendor/bibtexParse.js"></script>
     <script defer src="static/js/bibToJSON.js?v=20261210"></script>
 </body>

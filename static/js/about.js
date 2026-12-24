@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", async () => {
+    document.getElementById("copyrightYear").textContent = new Date().getFullYear();
+
     const container = document.getElementById("aboutContent");
 
     try {

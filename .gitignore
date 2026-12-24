@@ -205,3 +205,6 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Original SCImago files (large; only the reduced ones in resources/sjr_rankings are published)
+resources/scimago_sjr/

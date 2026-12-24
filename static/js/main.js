@@ -1,4 +1,6 @@
 let bibtexContent = "";
+let currentPublications = [];   // publicaciones cargadas, para redibujar al cambiar de ranking
+let renderId = 0;
 
 const customAcronyms = {
     "Journal of Systems and Software": "J. Syst. Softw.",
@@ -169,6 +171,7 @@ function processBibtexFile(bibtexContent, researcherName) {
         booktitle: booktitle,
         quartile: getQuartile(pub.entryTags?.jcr !== undefined ? pub.entryTags?.jcr : '?'),
         jcr: pub.entryTags?.jcr || '',
+        issn: pub.entryTags?.issn || '',
         icore: icoreRanking?.rank || null,
         authorPosition: findAuthorPosition(authors, researcherName),
         acronym: entryType === 'book' ? 'Book' : (entryType === 'phdthesis' ? 'PhD Thesis' : (publicationType === 'dataArtifacts' ? publisher : getAcronymOrTruncate(journal || booktitle || '', 25, customAcronyms))),
@@ -186,7 +189,7 @@ function processBibtexFile(bibtexContent, researcherName) {
         volume: pub.entryTags?.volume || '',
         calification: pub.entryTags?.calification || '',
         pages: pub.entryTags?.pages || '',
-        specialissue: pub.entryTags?.issuetitle || '',
+        issuetitle: pub.entryTags?.issuetitle || '',
         bibtexContent: generateBibtex(pub),
       };
     });
@@ -280,6 +283,32 @@ async function loadFromDblp(researcherName) {
     }
 }
 
+/**
+ * Dibuja las publicaciones cargadas con el ranking de revistas elegido en el menú (JCR o SJR).
+ */
+async function renderPublications() {
+    if (!currentPublications.length) return;
+    const id = ++renderId;
+    const status = document.getElementById('rankingStatus');
+    let publications = currentPublications, source = 'JCR', message = '';
+
+    if (window.viewOptions?.ranking === 'SJR') {
+        status.textContent = 'Loading SJR…';
+        try {
+            publications = await withSjrQuartiles(currentPublications);
+            source = 'SJR';
+            message = 'Journal ranking: SJR';
+        } catch (error) {
+            console.error('SJR error:', error);
+            message = 'SJR data unavailable, showing JCR';
+        }
+        if (id !== renderId) return;   // mientras tanto se cambió de opción o de .bib
+    }
+    status.textContent = message;
+    drawChart(publications, "#chart", "#legend", source);
+    window.reapplyCitations?.();
+}
+
 function loadBibtex(content, researcherName) {
     // Caso típico: se guardó la página anti-bot de DBLP como .bib
     if (/^\s*<!doctype html|^\s*<html/i.test(content)) {
@@ -292,8 +321,9 @@ function loadBibtex(content, researcherName) {
 
     if (processedPublications.length > 0) {
         console.log("Parsed publication data from .bib file:", processedPublications);
-        drawChart(processedPublications, "#chart");
+        currentPublications = processedPublications;
         window.resetCitations?.();
+        renderPublications();
     } else {
         alert('No valid entries were found in the .bib file.');
     }

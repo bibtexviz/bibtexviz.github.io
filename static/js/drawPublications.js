@@ -1,5 +1,5 @@
 // Definición de la función para dibujar el gráfico
-function drawChart(publications, chartId, legendId = "#legend") {
+function drawChart(publications, chartId, legendId = "#legend", rankingSource = "JCR") {
     // Si no hay publicaciones, limpiamos el SVG y salimos
     if (!publications || publications.length === 0) {
         d3.select(chartId).html(''); // Limpia el SVG
@@ -224,10 +224,11 @@ function drawChart(publications, chartId, legendId = "#legend") {
                 ${d.journal ? `<p><strong>Journal:</strong> ${d.journal}</p>` : ''} 
                 ${d.booktitle ? `<p><strong>Conference:</strong> ${d.booktitle}</p>` : ''}
                 ${d.volume ? `<p><strong>Volume:</strong> ${d.volume}</p>` : ''}
-                ${d.specialissue ? `<p><strong>Special Issue:</strong> ${d.specialissue}</p>` : ''}
+                ${d.issuetitle ? `<p><strong>Special Issue:</strong> ${d.issuetitle}</p>` : ''}
                 <p><strong>Year:</strong> ${d.month ? d.month : ''} ${d.year}</p>
                 ${d.address ? `<p><strong>Address:</strong> ${d.address}</p>` : ''}
                 ${d.jcr ? `<p><strong>JCR:</strong> ${d.jcr}</p>` : ''}
+                <p id="modalSjr" hidden><strong>SJR:</strong> <span></span> <small class="text-muted">SCImago</small></p>
                 ${d.icore ? `<p><strong>ICORE:</strong> ${d.icore === '-' ? 'No indexed' : d.icore}</p>` : ''}
                 ${d.citations && d.citations.total != null ? `<p><strong>Citations:</strong> ${d.citations.total}${d.citations.external != null ? ` (${d.citations.external} excluding self-citations)` : ''} <small class="text-muted">OpenAlex</small></p>` : ''}
                 ${d.calification ? `<p><strong>Calification:</strong> ${d.calification}</p>` : ''}
@@ -246,6 +247,21 @@ function drawChart(publications, chartId, legendId = "#legend") {
                 </div>
             `);
             
+            // El SJR se muestra siempre que exista, aunque el gráfico use JCR (en ese caso se carga ahora)
+            const sjrRow = document.getElementById("modalSjr");
+            const showSjr = text => {
+                sjrRow.hidden = !text;
+                sjrRow.querySelector("span").textContent = text;
+            };
+            if (d.sjr || d.type !== 'journal') {
+                showSjr(d.sjr || '');
+            } else {
+                showSjr('Loading…');
+                withSjrQuartiles([d])
+                    .then(([p]) => { d.sjr = p.sjr; showSjr(p.sjr); })
+                    .catch(error => { console.error('SJR error:', error); showSjr(''); });
+            }
+
             document.getElementById("copyTextBtn").addEventListener("click", () => {
                         navigator.clipboard.writeText(textReference)
                             .then(() => alert("Text copied to clipboard!"))
@@ -508,8 +524,8 @@ function drawChart(publications, chartId, legendId = "#legend") {
         'Q2': publications.filter(d => d.quartile === 'Q2').length,
         'Q3': publications.filter(d => d.quartile === 'Q3').length,
         'Q4': publications.filter(d => d.quartile === 'Q4').length,
-        '?: Unknown': publications.filter(d => d.quartile === '?: Unknown').length,
-        '-: No indexed in JCR': publications.filter(d => d.quartile === '-: No indexed in JCR').length
+        '?: Unknown': publications.filter(d => d.type === 'journal' && d.quartile === '?').length,
+        [`-: No indexed in ${rankingSource}`]: publications.filter(d => d.type === 'journal' && d.quartile === '-').length
     };
 
     const totalJCRPublications = quartileCounts['Q1'] + quartileCounts['Q2'] + quartileCounts['Q3'] + quartileCounts['Q4'];
@@ -521,7 +537,7 @@ function drawChart(publications, chartId, legendId = "#legend") {
         .attr("font-weight", "bold")
         .style("text-decoration", "underline")
         .style("font-family", "Helvetica, Arial, sans-serif")
-        .text("JCR ranking:");
+        .text(`${rankingSource} ranking:`);
 
     legend.append("text")
         .attr("x", 95) // ajusta según la longitud de "Publications:" para que quede alineado
